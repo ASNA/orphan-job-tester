@@ -1,0 +1,149 @@
+﻿Using System
+Using System.Data
+Using System.Configuration
+Using System.Collections
+Using System.Web
+Using System.Web.Security
+Using System.Web.UI
+Using System.Web.UI.WebControls
+Using System.Web.UI.WebControls.WebParts
+Using System.Web.UI.HtmlControls
+
+BegClass Index Partial(*Yes) Access(*Public) Extends(System.Web.UI.Page)
+    DclDB DGDB DBName( "*Public/ASPENQ74" ) 
+    DclDB DGDBBootstrap
+             
+    DclDiskFile  Cust                   +
+          Type( *Input  )               +
+          Org( *Indexed )               +
+          Prefix( Cust_ )               +
+          File( "Examples/CMastNewL2" ) +
+          DB( DGDB )                   +
+          ImpOpen( *No )  
+
+    // Set these values to an empty string if the CNTUSRJOB program isn't available. 
+    // Its source is in this project as cntusrjob.sqlrpgle
+    DclConst COUNT_JOBS_PGM_LIBRARY Value("rptest")
+    DclConst COUNT_JOBS_PGM_NAME Value("cntusrjob")
+    DclConst COUNT_JOBS_DBNAME Value("*Public/AspenBootstrap") 
+
+//    DclConst COUNT_JOBS_PGM_LIBRARY Value("")
+//    DclConst COUNT_JOBS_PGM_NAME Value("")
+//    DclConst COUNT_JOBS_DBNAME Value("") 
+
+
+    BegSr Page_Load Access(*Private) Event(*This.Load)
+        DclSrParm sender Type(*Object)
+        DclSrParm e Type(System.EventArgs)
+
+        DGDBBootStrap.DBName = COUNT_JOBS_DBNAME
+    EndSr
+
+    BegSr ShowUserJobs
+        DclFld User Type(*Char) Len(10)
+        DclFld Library Type(*String)
+        DclFld Program Type(*String)
+        DclFld LibraryProgram Type(*String)
+
+        DclFld JobCount Type(*Integer4) 
+
+        If DGDBBootstrap.DBName <> String.Empty
+            panelShowUserCount.Visible = *True
+
+            User = DGDB.User.ToUpper()
+            Library = COUNT_JOBS_PGM_LIBRARY
+            Program = COUNT_JOBS_PGM_NAME
+            LibraryProgram = String.Format('{0}/{1}', Library, Program)
+
+            CONNECT DGDBBootstrap                                                        
+            
+            Call PGM(LibraryProgram) DB(DGDBBootstrap) 
+            DclParm User 
+            DclParm JobCount
+
+            Disconnect DGDBBootstrap
+                
+            labelJobCount.Text = JobCount
+            labelWarning.Visible = JobCount > 1 
+        EndIf 
+    EndSr
+
+	BegSr ButtonCorrect_Click Access(*Private) Event(*This.ButtonCorrect.Click)
+		DclSrParm sender Type(*Object)
+		DclSrParm e Type(System.EventArgs)
+
+        DclFld JobCount Type(*Integer4) 
+
+        Connect DGDB 
+        Open Cust 
+        Read Cust
+        Close *All 		
+        Disconnect DGDB
+
+        ShowUserJobs()
+	EndSr
+
+	BegSr ButtonCreateOprhanJobsOpenFiles_Click Access(*Private) Event(*This.ButtonCreateOprhanJobsOpenFiles.Click)
+		DclSrParm sender Type(*Object)
+		DclSrParm e Type(System.EventArgs)
+
+        Connect DGDB 
+        Open Cust 
+        Read Cust
+
+        ShowUserJobs()
+	EndSr
+
+	BegSr ButtonCreateOrphanJobsClosedFiles_Click Access(*Private) Event(*This.ButtonCreateOrphanJobsClosedFiles.Click)
+		DclSrParm sender Type(*Object)
+		DclSrParm e Type(System.EventArgs)
+
+        Connect DGDB 
+        Open Cust 
+        Read Cust
+        Close *All		
+
+        ShowUserJobs()
+	EndSr
+
+	BegSr ButtonWithClassGood_Click Access(*Private) Event(*This.ButtonWithClassGood.Click)
+		DclSrParm sender Type(*Object)
+		DclSrParm e Type(System.EventArgs)
+
+        DclFld s Type(SingleTon) New(DGDB) 
+                
+        Connect DGDB
+                
+        s.DoWorkGood()
+
+        Open Cust 
+        Read Cust
+        
+        Close *ALL 
+        Disconnect DGDB 		
+
+        ShowUserJobs()
+	EndSr
+
+	BegSr ButtonWithClassBad_Click Access(*Private) Event(*This.ButtonWithClassBad.Click)
+		DclSrParm sender Type(*Object)
+		DclSrParm e Type(System.EventArgs)
+
+        DclFld s Type(SingleTon) New(DGDB) 
+                
+        Connect DGDB
+                
+        s.DoWorkBad()
+
+        Open Cust 
+        Read Cust
+        
+        Close *ALL 
+        Disconnect DGDB 		
+
+        ShowUserJobs()		
+	EndSr
+EndClass
+
+
+
